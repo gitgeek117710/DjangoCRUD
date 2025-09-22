@@ -1,0 +1,396 @@
+https://www.youtube.com/watch?v=eLZDs07azto -> 
+Django CRUD Operations Tutorial: Simple Employee Management System
+
+Create Folder: d-crud
+
+CMD: python -m venv env
+
+CMD: env\Scripts\activate
+
+CMD: pip install django
+
+CMD: django-admin startproject DjangoCrud .
+
+CMD: python manage.py startapp employee
+
+CMD: python manage.py migrate
+
+CMD: python manage.py runserver -> Start the server
+
+Create: employee\urls.py
+
+DjangoCrud\settings.py
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'employee', <- add
+]
+
+DjangoCrud\urls.py
+from django.contrib import admin
+from django.urls import path, include
+from employee.views import Home <- add 
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('employee/', include('employee.urls')),
+    path('', Home), <- add 
+]
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('employee/', include('employee.urls')),
+]
+
+employee\views.py
+from django.shortcuts import render
+from django.http import HttpResponse
+
+def Home(request):
+    return HttpResponse("Hello, this is the Employee app home page.")
+
+employee\urls.py
+from .views import Home
+from . import views
+urlpatterns = [
+    path('', Home, name='employee-home'),
+
+employee\models.py
+from django.db import models
+
+class Employee(models.Model):
+    employee_id = models.CharField(max_length=20)
+    employee_name = models.CharField(max_length=100)
+    employee_email = models.EmailField(unique=True)
+    employee_contact = models.CharField(max_length=20)
+
+
+    def __str__(self):
+        return self.employee_name
+
+CMD: python manage.py makemigrations
+
+CMD: python manage.py migrate
+
+Create File: D:\phyton test\d-crud\employee\forms.py
+from django import forms
+from .models import Employee
+
+class EmployeeForm(forms.ModelForm):
+    class Meta:
+        model = Employee
+        fields = "__all__"
+
+employee\views.py
+def employee_list(request):
+    return HttpResponse("List of employees")
+
+def employee_create(request):
+    return HttpResponse("Create a new employee")
+
+def employee_update(request, pk):
+    return HttpResponse(f"Update employee with ID {pk}")
+
+def employee_delete(request, pk):
+    return HttpResponse(f"Delete employee with ID {pk}")
+
+employee\views.py
+from django.shortcuts import render
+from django.http import HttpResponse
+from .models import Employee
+from .forms import EmployeeForm
+from django.shortcuts import redirect
+
+# Create your views here.
+def employee_create(request):
+    if request.method == "POST":
+        form = EmployeeForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("employee_list")
+    else:
+        form = EmployeeForm()
+    return render(request, "employee_form.html", {"form": form})
+
+def employee_list(request):
+    employees = Employee.objects.all()
+    return render(request, "employee_list.html", {"employees": employees})
+
+def employee_update(request, pk):
+    employee = Employee.objects.get(pk=pk)
+    if request.method == "POST":
+        form = EmployeeForm(request.POST, instance=employee)
+        if form.is_valid():
+            form.save()
+            return redirect("employee_list")
+    else:
+        form = EmployeeForm(instance=employee)
+    return render(request, "employee_form.html", {"form": form})
+
+def employee_delete(request, pk):
+    employee = Employee.objects.get(pk=pk)
+    if request.method == "POST":
+        employee.delete()
+        return redirect("employee_list")
+    #return render(request, "employee_confirm_delete.html", {"employee": employee})
+
+Create Folder: employee\templates
+employee\templates\base.html
+employee\templates\employee_create.html
+employee\templates\employee_list.html
+employee\templates\employee_update.html
+
+employee\templates\base.html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Django CRUD{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+</head>
+
+<body>
+    <nav class="navbar navbar-light navbar-expand-lg bg-light">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">Employee Management</span>
+        </div>
+    </nav>
+    <div class="container mt-4">
+        {% block content %}
+        {% endblock %}
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
+
+employee\templates\employee_list.html
+{% extends "base.html" %} 
+
+{% block title %} Employee List {% endblock %}
+
+{% block content %}
+{% endblock %}
+
+employee\templates\base.html
+<nav class="navbar navbar-light navbar-expand-lg bg-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'employee_list' %}">Employee Management</a>
+        </div>
+    </nav>
+
+employee\templates\employee_list.html
+{% extends "base.html" %}
+
+{% block title %} Employee List {% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h2>Employee List</h2>
+    <a class="btn btn-primary" href="{% url 'create' %}">Create Employee</a>
+</div>
+{% endblock %}
+
+DjangoCrud\urls.py
+from django.contrib import admin
+from django.urls import path, include
+from employee import views
+
+urlpatterns = [
+    path('', views.employee_list, name='employee_list'),
+    path('create/', views.employee_create, name='employee_create'),
+    path('update/<int:pk>/', views.employee_update, name='employee_update'),
+    path('delete/<int:pk>/', views.employee_delete, name='employee_delete'),
+    path('admin/', admin.site.urls),
+    path('employee/', include('employee.urls')),
+]
+
+employee\templates\employee_list.html
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Employee Email</th>
+            <th>Employee Contact</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+employee\templates\employee_create.html
+{% extends "base.html" %} 
+{% block title %} Create Employee {% endblock %} 
+
+{% block content %}
+<form method="POST" class="form-group card p-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit" class="btn btn-primary">Save Employee</button>
+    <a href="{% url 'list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+
+CMD: pip install django-crispy-forms crispy-bootstrap5
+
+DjangoCrud\settings.py
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'employee',
+    'crispy_forms', <- add
+    'crispy_bootstrap5', <- add
+]
+CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5" <- add on the bottom of the file
+CRISPY_TEMPLATE_PACK = "bootstrap5" <- add on the bottom of the file
+
+employee\templates\employee_create.html
+{% extends "base.html" %} 
+{% block title %} Create Employee {% endblock %} 
+
+{% block content %}
+{% load crispy_forms_tags %} <- add
+<h2>Create Employee</h2> <- add
+<form method="POST" class="form-group card p-4">
+    {% csrf_token %}
+    {{ form|crispy }} <- add
+
+    <button type="submit" class="btn btn-primary">Save Employee</button>
+    <a href="{% url 'employee_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+
+employee\templates\employee_list.html
+{% extends "base.html" %}
+
+{% block title %} Employee List {% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h2>Employee List</h2>
+    <a class="btn btn-primary" href="{% url 'employee_create' %}">Create Employee</a>
+</div>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Employee Email</th>
+            <th>Employee Contact</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for employee in employees %}
+        <tr>
+            <td>{{ employee.employee_id }}</td>
+            <td>{{ employee.employee_name }}</td>
+            <td>{{ employee.employee_email }}</td>
+            <td>{{ employee.employee_contact }}</td>
+            <td>
+                <a class="btn btn-sm btn-warning" href="{% url 'update' employee.employee_id %}">Edit</a>
+                <!-- Delete Button inside the table -->
+                <button 
+                    class="btn btn-sm btn-danger" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#deleteModal" 
+                    data-id="{{ employee.employee_id }}"
+                    data-name="{{ employee.employee_name }}">
+                    Delete
+                </button>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center">No employees found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Single Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete <strong id="employeeName"></strong>?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form id="deleteForm" method="POST" action="">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var deleteModal = document.getElementById('deleteModal');
+    var deleteForm = document.getElementById('deleteForm');
+    var employeeNameSpan = document.getElementById('employeeName');
+
+    deleteModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var employeeId = button.getAttribute('data-id');
+        var employeeName = button.getAttribute('data-name');
+
+        // ✅ Build correct delete URL
+        deleteForm.action = "/delete/" + employeeId + "/";
+
+        // ✅ Show employee name in modal
+        employeeNameSpan.textContent = employeeName;
+    });
+});
+</script>
+
+{% endblock %}
+modal for delete and action buttons added
+
+employee/templates/employee_update.html
+{% extends "base.html" %} 
+{% block title %} Update Employee {% endblock %} 
+
+{% block content %}
+{% load crispy_forms_tags %}
+<h2>Update Employee</h2>
+<form method="POST" class="form-group card p-4">
+    {% csrf_token %}
+    {{ form|crispy }}
+
+    <button type="submit" class="btn btn-warning mb-3">Update Employee</button>
+    <a href="{% url 'employee_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+
+
+
+

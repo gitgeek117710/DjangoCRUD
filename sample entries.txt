@@ -1,0 +1,32 @@
+[
+  {
+    "employee_id": 1,
+    "employee_name": "Jason Gutierrez",
+    "employee_email": "jason.gutierrez@example.com",
+    "employee_contact": "+63 912 345 6789"
+  },
+  {
+    "employee_id": 2,
+    "employee_name": "Maria Santos",
+    "employee_email": "maria.santos@example.com",
+    "employee_contact": "+63 923 456 7890"
+  },
+  {
+    "employee_id": 3,
+    "employee_name": "John Dela Cruz",
+    "employee_email": "john.delacruz@example.com",
+    "employee_contact": "+63 934 567 8901"
+  },
+  {
+    "employee_id": 4,
+    "employee_name": "Angela Reyes",
+    "employee_email": "angela.reyes@example.com",
+    "employee_contact": "+63 945 678 9012"
+  },
+  {
+    "employee_id": 5,
+    "employee_name": "Mark Villanueva",
+    "employee_email": "mark.villanueva@example.com",
+    "employee_contact": "+63 956 789 0123"
+  }
+]
